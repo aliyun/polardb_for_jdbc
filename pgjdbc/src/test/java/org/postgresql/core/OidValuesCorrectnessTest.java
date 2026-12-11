@@ -45,6 +45,10 @@ public class OidValuesCorrectnessTest extends BaseTest4 {
    * Prevents situation that a new value will be added to Oid class with ignoring the test.
    */
   private static List<String> oidsToIgnore = Arrays.asList(
+      /* POLAR DIFF */
+      // These types belong to PolarDB-O catalogs, not the PostgreSQL catalog exercised here.
+      "ORADATE", "ORADATE_ARRAY_V1", "ORADATE_ARRAY_V2",
+      /* POLAR END */
       "UNSPECIFIED" //UNSPECIFIED isn't an Oid, it's a value to specify that Oid value is unspecified
   );
 

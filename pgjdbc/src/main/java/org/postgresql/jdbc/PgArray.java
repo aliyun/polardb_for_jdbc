@@ -13,6 +13,9 @@ import org.postgresql.core.BaseStatement;
 import org.postgresql.core.Field;
 import org.postgresql.core.Oid;
 import org.postgresql.core.Tuple;
+/* POLAR DIFF */
+import org.postgresql.core.v3.QueryExecutorImpl;
+/* POLAR END */
 import org.postgresql.jdbc.ArrayDecoding.PgArrayList;
 import org.postgresql.jdbc2.ArrayAssistantRegistry;
 import org.postgresql.util.ByteConverter;
@@ -187,7 +190,9 @@ public class PgArray implements Array {
       throws SQLException {
     int dimensions = ByteConverter.int4(fieldBytes, 0);
     // int flags = ByteConverter.int4(fieldBytes, 4); // bit 0: 0=no-nulls, 1=has-nulls
-    int elementOid = ByteConverter.int4(fieldBytes, 8);
+    /* POLAR DIFF */
+    int elementOid = QueryExecutorImpl.polarMapTypeOid(ByteConverter.int4(fieldBytes, 8));
+    /* POLAR END */
     int pos = 12;
     int[] dims = new int[dimensions];
     for (int d = 0; d < dimensions; d++) {

@@ -25,6 +25,17 @@ types, including `PGConnection` and `PGobject`, are in `com.aliyun.polardb2`
 or its subpackages. The CDC driver and `com.aliyun:polardb` share that Java
 namespace. Load one of them per class loader.
 
+For PolarDB in Oracle compatibility mode, the driver exposes Oracle `DATE`
+and its arrays as JDBC timestamps, including the time of day. It configures
+CDC session formats and filters internal rowid and global index fields in
+column and index metadata. Consumers of raw logical replication messages
+must also interpret the Oracle DATE OIDs in the replication stream.
+
+In both compatibility modes, `getIndexInfo()` lists global indexes and their
+user-defined columns. The driver excludes global indexes from `getPrimaryKeys()`,
+`getBestRowIdentifier()` and key selection for updatable result sets, even when
+a declared primary key uses a global index.
+
 The Gradle build generates the PolarDB Java packages and JDBC URLs from the
 upstream source tree before compilation. Run `./gradlew :polardbo-for-cdc:build` to
 build the driver. Run `./gradlew :polardbo-for-cdc:verifyPolarJdbcJar` to check

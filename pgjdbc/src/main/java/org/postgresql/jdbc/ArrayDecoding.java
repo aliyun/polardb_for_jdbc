@@ -11,6 +11,9 @@ import org.postgresql.Driver;
 import org.postgresql.core.BaseConnection;
 import org.postgresql.core.Oid;
 import org.postgresql.core.Parser;
+/* POLAR DIFF */
+import org.postgresql.core.v3.QueryExecutorImpl;
+/* POLAR END */
 import org.postgresql.jdbc2.ArrayAssistant;
 import org.postgresql.jdbc2.ArrayAssistantRegistry;
 import org.postgresql.util.GT;
@@ -512,7 +515,9 @@ final class ArrayDecoding {
     final int dimensions = buffer.getInt();
     @SuppressWarnings("unused")
     final boolean hasNulls = buffer.getInt() != 0;
-    final int elementOid = buffer.getInt();
+    /* POLAR DIFF */
+    final int elementOid = QueryExecutorImpl.polarMapTypeOid(buffer.getInt());
+    /* POLAR END */
 
     @SuppressWarnings("rawtypes")
     final ArrayDecoder decoder = getDecoder(elementOid, connection);

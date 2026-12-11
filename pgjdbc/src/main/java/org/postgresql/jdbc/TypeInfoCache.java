@@ -13,6 +13,9 @@ import org.postgresql.core.Oid;
 import org.postgresql.core.QueryExecutor;
 import org.postgresql.core.ServerVersion;
 import org.postgresql.core.TypeInfo;
+/* POLAR DIFF */
+import org.postgresql.core.v3.QueryExecutorImpl;
+/* POLAR END */
 import org.postgresql.util.GT;
 import org.postgresql.util.PGobject;
 import org.postgresql.util.PSQLException;
@@ -180,6 +183,12 @@ public class TypeInfoCache implements TypeInfo {
       addCoreType(pgTypeName, oid, sqlType, javaClass, arrayOid);
     }
 
+    /* POLAR DIFF */
+    // Register by OID only: sys.date and pg_catalog.date have the same unqualified name.
+    oidToSQLType.put(Oid.ORADATE, Types.TIMESTAMP);
+    oidToSQLType.put(Oid.ORADATE_ARRAY_V1, Types.ARRAY);
+    oidToSQLType.put(Oid.ORADATE_ARRAY_V2, Types.ARRAY);
+    /* POLAR END */
     pgNameToJavaClass.put("hstore", Map.class.getName());
   }
 
@@ -499,6 +508,17 @@ public class TypeInfoCache implements TypeInfo {
     return oidStatementComplex;
   }
 
+  /* POLAR DIFF */
+  private void cachePgTypeAlias(String name, int oid) {
+    // Looking up sys.date or its array must not rebind the core names date and _date.
+    if (QueryExecutorImpl.polarMapTypeOid(oid) != oid) {
+      pgNameToOid.putIfAbsent(name, oid);
+    } else {
+      pgNameToOid.put(name, oid);
+    }
+  }
+  /* POLAR END */
+
   @Override
   public int getPGType(String pgTypeName) throws SQLException {
     try (ResourceLock ignore = lock.obtain()) {
@@ -525,7 +545,9 @@ public class TypeInfoCache implements TypeInfo {
         oid = (int) rs.getLong(1);
         String internalName = castNonNull(rs.getString(2));
         oidToPgName.put(oid, internalName);
-        pgNameToOid.put(internalName, oid);
+        /* POLAR DIFF */
+        cachePgTypeAlias(internalName, oid);
+        /* POLAR END */
       }
       pgNameToOid.put(pgTypeName, oid);
       rs.close();
@@ -574,7 +596,9 @@ public class TypeInfoCache implements TypeInfo {
             pgNameToOid.put(schema + "." + name, oid);
           }
         }
-        pgNameToOid.put(pgTypeName, oid);
+        /* POLAR DIFF */
+        cachePgTypeAlias(pgTypeName, oid);
+        /* POLAR END */
         oidToPgName.put(oid, pgTypeName);
       }
       rs.close();
@@ -612,6 +636,9 @@ public class TypeInfoCache implements TypeInfo {
    * @return oid of the array's base element or the provided oid (if not array)
    */
   protected int convertArrayToBaseOid(int oid) {
+    /* POLAR DIFF */
+    oid = QueryExecutorImpl.polarMapTypeOid(oid);
+    /* POLAR END */
     try (ResourceLock ignore = lock.obtain()) {
       Integer i = pgArrayToPgType.get(oid);
       if (i == null) {
@@ -708,7 +735,9 @@ public class TypeInfoCache implements TypeInfo {
       pgNameToOid.put(fullName, pgType);
       if (onPath && name.equals(name.toLowerCase(Locale.ROOT))) {
         oidToPgName.put(pgType, name);
-        pgNameToOid.put(name, pgType);
+        /* POLAR DIFF */
+        cachePgTypeAlias(name, pgType);
+        /* POLAR END */
       } else {
         oidToPgName.put(pgType, fullName);
       }
@@ -740,6 +769,9 @@ public class TypeInfoCache implements TypeInfo {
 
   @Override
   public String getJavaClass(int oid) throws SQLException {
+    /* POLAR DIFF */
+    oid = QueryExecutorImpl.polarMapTypeOid(oid);
+    /* POLAR END */
     try (ResourceLock ignore = lock.obtain()) {
       String pgTypeName = getPGType(oid);
       if (pgTypeName == null) {

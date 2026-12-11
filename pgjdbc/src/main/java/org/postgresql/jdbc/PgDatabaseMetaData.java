@@ -14,6 +14,9 @@ import org.postgresql.core.Oid;
 import org.postgresql.core.ServerVersion;
 import org.postgresql.core.Tuple;
 import org.postgresql.core.TypeInfo;
+/* POLAR DIFF */
+import org.postgresql.core.v3.QueryExecutorImpl;
+/* POLAR END */
 import org.postgresql.util.ByteConverter;
 import org.postgresql.util.DriverInfo;
 import org.postgresql.util.GT;
@@ -51,6 +54,20 @@ public class PgDatabaseMetaData implements DatabaseMetaData {
   // the search_path, over one in pg_catalog that needs an implicit cast. Where pg_catalog has no
   // exact match, such as for name LIKE varchar or oid = int4, the queries below use
   // OPERATOR(pg_catalog.op) or pg_catalog.fn().
+
+  /* POLAR DIFF */
+  private static final String POLAR_VISIBLE_COLUMN =
+      " AND a.attname NOT IN ('polar_sys_rowid_attr', 'polarSeqRowid') ";
+  private static final String POLAR_VISIBLE_INDEX =
+      " AND ci.relname::pg_catalog.text OPERATOR(pg_catalog.<>) ALL (ARRAY["
+      + "pg_catalog.concat('polar_rowid_', ct.oid, '_index'),"
+      + "pg_catalog.concat('pg_oid_', ct.oid, '_index'),"
+      + "pg_catalog.concat('Polar_Rowid_', ct.oid, '_index')]) ";
+  private static final String POLAR_GLOBAL_INDEX =
+      "('global_index=true' OPERATOR(pg_catalog.=) ANY(ci.reloptions)) IS TRUE";
+  private static final String POLAR_EXCLUDE_GLOBAL_INDEX =
+      " AND NOT (" + POLAR_GLOBAL_INDEX + ") ";
+  /* POLAR END */
 
   public PgDatabaseMetaData(PgConnection conn) {
     this.connection = conn;
@@ -1306,7 +1323,9 @@ public class PgDatabaseMetaData implements DatabaseMetaData {
       byte[] procedureName = rs.getBytes("proname");
       byte[] specificName =
                 connection.encodeString(rs.getString("proname") + "_" + rs.getString("oid"));
-      int returnType = (int) rs.getLong("prorettype");
+      /* POLAR DIFF */
+      int returnType = QueryExecutorImpl.polarMapTypeOid((int) rs.getLong("prorettype"));
+      /* POLAR END */
       String returnTypeType = rs.getString("typtype");
       int returnTypeRelid = (int) rs.getLong("typrelid");
 
@@ -1395,6 +1414,9 @@ public class PgDatabaseMetaData implements DatabaseMetaData {
         } else {
           argOid = argTypes.get(i).intValue();
         }
+        /* POLAR DIFF */
+        argOid = QueryExecutorImpl.polarMapTypeOid(argOid);
+        /* POLAR END */
 
         tuple[5] =
             connection.encodeString(Integer.toString(
@@ -1419,11 +1441,16 @@ public class PgDatabaseMetaData implements DatabaseMetaData {
         PreparedStatement columnstmt = connection.prepareStatement(
             "SELECT a.attname,a.atttypid FROM pg_catalog.pg_attribute a "
                 + " WHERE a.attrelid OPERATOR(pg_catalog.=) ?"
+                /* POLAR DIFF */
+                + POLAR_VISIBLE_COLUMN
+                /* POLAR END */
                 + " AND NOT a.attisdropped AND a.attnum > 0 ORDER BY a.attnum ");
         columnstmt.setInt(1, returnTypeRelid);
         ResultSet columnrs = columnstmt.executeQuery();
         while (columnrs.next()) {
-          int columnTypeOid = (int) columnrs.getLong("atttypid");
+          /* POLAR DIFF */
+          int columnTypeOid = QueryExecutorImpl.polarMapTypeOid((int) columnrs.getLong("atttypid"));
+          /* POLAR END */
           byte[] @Nullable [] tuple = new byte[columns][];
           tuple[0] = catalogName;
           tuple[1] = schema;
@@ -1797,6 +1824,9 @@ public class PgDatabaseMetaData implements DatabaseMetaData {
            + " LEFT JOIN pg_catalog.pg_class dc ON (dc.oid=dsc.classoid AND dc.relname='pg_class') "
            + " LEFT JOIN pg_catalog.pg_namespace dn ON (dc.relnamespace=dn.oid AND dn.nspname='pg_catalog') "
            + " WHERE c.relkind in ('r','p','v','f','m') and a.attnum > 0 AND NOT a.attisdropped ");
+    /* POLAR DIFF */
+    sql.append(POLAR_VISIBLE_COLUMN);
+    /* POLAR END */
 
     if (schemaPattern != null) {
       sql.append(" AND n.nspname OPERATOR(pg_catalog.~~) ?");
@@ -1819,7 +1849,9 @@ public class PgDatabaseMetaData implements DatabaseMetaData {
     ResultSet rs = stmt.executeQuery();
     while (rs.next()) {
       byte[] @Nullable [] tuple = new byte[numberOfFields][];
-      int typeOid = (int) rs.getLong("atttypid");
+      /* POLAR DIFF */
+      int typeOid = QueryExecutorImpl.polarMapTypeOid((int) rs.getLong("atttypid"));
+      /* POLAR END */
       int typeMod = rs.getInt("atttypmod");
 
       tuple[0] = currentCatalog.getBytes(Charset.defaultCharset()); // Catalog (database) name
@@ -1997,6 +2029,9 @@ public class PgDatabaseMetaData implements DatabaseMetaData {
           + " AND c.oid = a.attrelid "
           + " AND c.relkind = 'r' "
           + " AND a.attnum > 0 AND NOT a.attisdropped ");
+    /* POLAR DIFF */
+    sql.append(POLAR_VISIBLE_COLUMN);
+    /* POLAR END */
 
     List<String> args = new ArrayList<>();
     if (schema != null) {
@@ -2338,7 +2373,13 @@ public class PgDatabaseMetaData implements DatabaseMetaData {
           + "             information_schema._pg_expandarray(i.indkey) AS keys "
           + "        FROM pg_catalog.pg_index i) i "
           + "    ON (a.attnum = (i.keys).x AND a.attrelid = i.indrelid) "
+          /* POLAR DIFF */
+          + "  JOIN pg_catalog.pg_class ci ON (ci.oid = i.indexrelid) "
+          /* POLAR END */
           + "WHERE true ");
+    /* POLAR DIFF */
+    sql.append(POLAR_EXCLUDE_GLOBAL_INDEX);
+    /* POLAR END */
     List<String> args = new ArrayList<>(2);
     if (schema != null) {
       sql.append(" AND n.nspname OPERATOR(pg_catalog.=) ?");
@@ -2354,7 +2395,9 @@ public class PgDatabaseMetaData implements DatabaseMetaData {
     ResultSet rs = stmt.executeQuery();
     while (rs.next()) {
       byte[] @Nullable [] tuple = new byte[8][];
-      int typeOid = (int) rs.getLong("atttypid");
+      /* POLAR DIFF */
+      int typeOid = QueryExecutorImpl.polarMapTypeOid((int) rs.getLong("atttypid"));
+      /* POLAR END */
       int sqlType = connection.getTypeInfo().getSQLType(typeOid);
       int typeMod = rs.getInt("atttypmod");
       int decimalDigits = connection.getTypeInfo().getScale(typeOid, typeMod);
@@ -2471,7 +2514,13 @@ public class PgDatabaseMetaData implements DatabaseMetaData {
           + "  JOIN pg_catalog.pg_class ct ON (con.conrelid = ct.oid) "
           + "  JOIN pg_catalog.pg_namespace n ON (ct.relnamespace = n.oid) "
           + "  JOIN pg_catalog.pg_attribute a ON (a.attrelid = ct.oid) "
+          /* POLAR DIFF */
+          + " JOIN pg_catalog.pg_class ci ON (ci.oid = con.conindid) "
+          /* POLAR END */
           + "WHERE con.contype = 'p' ");
+    /* POLAR DIFF */
+    sql.append(POLAR_VISIBLE_INDEX).append(POLAR_EXCLUDE_GLOBAL_INDEX);
+    /* POLAR END */
 
     List<String> args = new ArrayList<>(2);
     if (schema != null) {
@@ -2534,6 +2583,9 @@ public class PgDatabaseMetaData implements DatabaseMetaData {
         // indexes with expressions are not allowed
         + "    AND i.indexprs IS NULL "
         + "  )) ");
+    /* POLAR DIFF */
+    sql.append(POLAR_VISIBLE_INDEX).append(POLAR_EXCLUDE_GLOBAL_INDEX);
+    /* POLAR END */
 
     List<String> args = new ArrayList<>(2);
     if (schema != null && !schema.isEmpty()) {
@@ -2777,7 +2829,10 @@ public class PgDatabaseMetaData implements DatabaseMetaData {
       int typeOid = (int) rs.getLong(2);
 
       tuple[0] = connection.encodeString(typname);
-      int sqlType = connection.getTypeInfo().getSQLType(typname);
+      /* POLAR DIFF */
+      int sqlType = typeOid == Oid.ORADATE
+          ? ti.getSQLType(typeOid) : ti.getSQLType(typname);
+      /* POLAR END */
       tuple[1] =
           connection.encodeString(Integer.toString(sqlType));
 
@@ -2936,6 +2991,9 @@ public class PgDatabaseMetaData implements DatabaseMetaData {
             + "  pg_catalog.pg_get_expr(i.indpred, i.indrelid) AS FILTER_CONDITION, "
             + "  ci.oid AS CI_OID, "
             + "  i.indoption AS I_INDOPTION, "
+            /* POLAR DIFF */
+            + POLAR_GLOBAL_INDEX + " AS IS_GLOBAL_INDEX, i.indkey AS INDEX_KEYS, "
+            /* POLAR END */
             + (connection.haveMinimumServerVersion(ServerVersion.v9_6) ? "  am.amname AS AM_NAME, " : "  am.amcanorder AS AM_CANORDER, ")
             + "  d.description AS REMARKS "
             + "FROM pg_catalog.pg_class ct "
@@ -2958,7 +3016,14 @@ public class PgDatabaseMetaData implements DatabaseMetaData {
         sql.append(" AND i.indisunique ");
       }
 
+      /* POLAR DIFF */
+      sql.append(POLAR_VISIBLE_INDEX);
+      /* POLAR END */
       sql.append(") AS tmp");
+      /* POLAR DIFF */
+      // int2vector is zero-based. Keep the user-visible keys of a global index.
+      sql.append(" WHERE NOT (tmp.IS_GLOBAL_INDEX AND tmp.INDEX_KEYS[tmp.ORDINAL_POSITION - 1] = -6)");
+      /* POLAR END */
     } else {
       sql.append(
           // language=sql
@@ -3395,7 +3460,9 @@ public class PgDatabaseMetaData implements DatabaseMetaData {
       byte[] functionName = rs.getBytes("proname");
       byte[] specificName =
           connection.encodeString(rs.getString("proname") + "_" + rs.getString("oid"));
-      int returnType = (int) rs.getLong("prorettype");
+      /* POLAR DIFF */
+      int returnType = QueryExecutorImpl.polarMapTypeOid((int) rs.getLong("prorettype"));
+      /* POLAR END */
       String returnTypeType = rs.getString("typtype");
       int returnTypeRelid = (int) rs.getLong("typrelid");
 
@@ -3486,6 +3553,9 @@ public class PgDatabaseMetaData implements DatabaseMetaData {
         } else {
           argOid = argTypes.get(i).intValue();
         }
+        /* POLAR DIFF */
+        argOid = QueryExecutorImpl.polarMapTypeOid(argOid);
+        /* POLAR END */
 
         tuple[5] =
             connection.encodeString(Integer.toString(connection.getTypeInfo().getSQLType(argOid)));
@@ -3509,11 +3579,16 @@ public class PgDatabaseMetaData implements DatabaseMetaData {
         PreparedStatement columnstmt = connection.prepareStatement(
             "SELECT a.attname,a.atttypid FROM pg_catalog.pg_attribute a "
                 + " WHERE a.attrelid OPERATOR(pg_catalog.=) ?"
+                /* POLAR DIFF */
+                + POLAR_VISIBLE_COLUMN
+                /* POLAR END */
                 + " AND NOT a.attisdropped AND a.attnum > 0 ORDER BY a.attnum ");
         columnstmt.setInt(1, returnTypeRelid);
         ResultSet columnrs = columnstmt.executeQuery();
         while (columnrs.next()) {
-          int columnTypeOid = (int) columnrs.getLong("atttypid");
+          /* POLAR DIFF */
+          int columnTypeOid = QueryExecutorImpl.polarMapTypeOid((int) columnrs.getLong("atttypid"));
+          /* POLAR END */
           byte[] @Nullable [] tuple = new byte[columns][];
           tuple[0] = catalogName;
           tuple[1] = schema;

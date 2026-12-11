@@ -100,6 +100,13 @@ public class Oid {
   public static final int MACADDR8 = 774;
   public static final int TSVECTOR = 3614;
   public static final int TSQUERY = 3615;
+
+  /* POLAR DIFF */
+  // PolarDB-O has used two array OIDs for its Oracle-compatible DATE.
+  public static final int ORADATE = 9002;
+  public static final int ORADATE_ARRAY_V1 = 9005;
+  public static final int ORADATE_ARRAY_V2 = 9008;
+  /* POLAR END */
   public static final int RECORD = 2249;
   public static final int RECORD_ARRAY = 2287;
 

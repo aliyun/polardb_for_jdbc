@@ -417,6 +417,19 @@ public class ConnectionFactoryImpl extends ConnectionFactory {
         }
 
         runInitialQueries(queryExecutor, info);
+        /* POLAR DIFF */
+        try {
+          runPolarInitialQueries(queryExecutor);
+        } catch (SQLException e) {
+          // Older walsenders only accept replication commands.
+          if (PGProperty.REPLICATION.getOrDefault(info) == null
+              || !(PSQLState.SYNTAX_ERROR.getState().equals(e.getSQLState())
+                  || PSQLState.NOT_IMPLEMENTED.getState().equals(e.getSQLState()))) {
+            throw e;
+          }
+          LOGGER.log(Level.FINE, "Replication connection does not accept session setup SQL", e);
+        }
+        /* POLAR END */
 
         // And we're done.
         return queryExecutor;
@@ -1086,6 +1099,23 @@ public class ConnectionFactoryImpl extends ConnectionFactory {
       }
     }
   }
+
+  /* POLAR DIFF */
+  private void runPolarInitialQueries(QueryExecutor queryExecutor) throws SQLException {
+    // pg_settings hides GUC_NO_SHOW_ALL settings from non-superusers, including
+    // polar_enable_stmt_transaction_rollback. Probe each setting and skip missing ones.
+    String sql = "SELECT pg_catalog.set_config(name, val, false) FROM (VALUES"
+        + " ('IntervalStyle', 'postgres'),"
+        + " ('polar_enable_timestamp_output_use_fixed_format', 'off'),"
+        + " ('nls_date_format', 'YYYY-MM-DD HH24:MI:SS'),"
+        + " ('nls_timestamp_format', 'YYYY-MM-DD HH24:MI:SS.FF'),"
+        + " ('nls_timestamp_tz_format', 'YYYY-MM-DD HH24:MI:SS.FFOF'),"
+        + " ('polar_prohibit_rowid_logical', 'on'),"
+        + " ('polar_enable_stmt_transaction_rollback', 'off')"
+        + ") AS settings(name, val) WHERE pg_catalog.current_setting(name, true) IS NOT NULL";
+    SetupQueryRunner.run(queryExecutor, sql, false);
+  }
+  /* POLAR END */
 
   private static void runInitialQueries(QueryExecutor queryExecutor, Properties info)
       throws SQLException {

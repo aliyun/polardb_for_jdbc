@@ -8,6 +8,9 @@ package org.postgresql.jdbc;
 import static org.postgresql.util.internal.Nullness.castNonNull;
 
 import org.postgresql.core.BaseConnection;
+/* POLAR DIFF */
+import org.postgresql.core.v3.QueryExecutorImpl;
+/* POLAR END */
 import org.postgresql.util.GT;
 import org.postgresql.util.PSQLException;
 import org.postgresql.util.PSQLState;
@@ -57,7 +60,9 @@ public class PgParameterMetaData implements ParameterMetaData {
   @Override
   public String getParameterTypeName(int param) throws SQLException {
     checkParamIndex(param);
-    return castNonNull(connection.getTypeInfo().getPGType(oids[param - 1]));
+    /* POLAR DIFF */
+    return castNonNull(connection.getTypeInfo().getPGType(QueryExecutorImpl.polarMapTypeOid(oids[param - 1])));
+    /* POLAR END */
   }
 
   // we don't know this

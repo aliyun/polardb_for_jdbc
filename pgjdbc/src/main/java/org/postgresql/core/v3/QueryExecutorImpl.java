@@ -3003,7 +3003,9 @@ public class QueryExecutorImpl extends QueryExecutorBase {
       String columnLabel = pgStream.receiveCanonicalString();
       int tableOid = pgStream.receiveInteger4();
       short positionInTable = (short) pgStream.receiveInteger2();
-      int typeOid = pgStream.receiveInteger4();
+      /* POLAR DIFF */
+      int typeOid = polarMapTypeOid(pgStream.receiveInteger4());
+      /* POLAR END */
       short typeLength = (short) pgStream.receiveInteger2();
       int typeModifier = pgStream.receiveInteger4();
       int formatType = pgStream.receiveInteger2();
@@ -3390,6 +3392,21 @@ public class QueryExecutorImpl extends QueryExecutorBase {
       useBinarySendForOids.addAll(oids);
     }
   }
+
+  /* POLAR DIFF */
+  /** Map PolarDB-O DATE and its arrays to their wire-compatible timestamp types. */
+  public static int polarMapTypeOid(int typeOid) {
+    switch (typeOid) {
+      case Oid.ORADATE:
+        return Oid.TIMESTAMP;
+      case Oid.ORADATE_ARRAY_V1:
+      case Oid.ORADATE_ARRAY_V2:
+        return Oid.TIMESTAMP_ARRAY;
+      default:
+        return typeOid;
+    }
+  }
+  /* POLAR END */
 
   private void setIntegerDateTimes(boolean state) {
     integerDateTimes = state;
