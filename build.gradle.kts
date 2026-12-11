@@ -23,8 +23,10 @@ buildscript {
 
 ide {
     // TODO: set copyright to PostgreSQL Global Development Group
+    // POLAR DIFF
     ideaInstructionsUri =
-        uri("https://github.com/pgjdbc/pgjdbc")
+        uri("https://github.com/aliyun/polardb_for_jdbc")
+    // POLAR END
     doNotDetectFrameworks("android", "jruby")
 }
 
@@ -40,7 +42,9 @@ dependencies {
     // nmcpAggregation declares the list of projects should be published to Central Portal
     // Currently we publish a single project only, however, if we add more, we need to add them here
     // as well.
-    nmcpAggregation(projects.postgresql)
+    // POLAR DIFF
+    nmcpAggregation(projects.polardboForCdc)
+    // POLAR END
 }
 
 jacoco {

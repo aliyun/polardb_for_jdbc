@@ -1,28 +1,37 @@
-<img height="90" alt="Slonik Duke" align="right" src="docs/static/images/slonik_duke.png" />
+<!-- POLAR DIFF -->
+# PolarDB CDC JDBC Driver
 
-# PostgreSQL JDBC Driver
+[Source code](https://github.com/aliyun/polardb_for_jdbc) · [Report an issue](https://github.com/aliyun/polardb_for_jdbc/issues) · [License](LICENSE)
 
-PostgreSQL JDBC Driver (PgJDBC for short) allows Java programs to connect to a PostgreSQL database using standard, database independent Java code. Is an open source JDBC driver written in Pure Java (Type 4), and communicates in the PostgreSQL native network protocol.
+This driver adapts pgJDBC for change data capture on PolarDB for PostgreSQL
+in Oracle compatibility mode. It requires Java 8 or later.
 
-### Status
-[![GitHub CI](https://github.com/pgjdbc/pgjdbc/actions/workflows/main.yml/badge.svg?branch=master)](https://github.com/pgjdbc/pgjdbc/actions/workflows/main.yml)
-[![Build status](https://ci.appveyor.com/api/projects/status/d8ucmegnmourohwu/branch/master?svg=true)](https://ci.appveyor.com/project/davecramer/pgjdbc/branch/master)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/pgjdbc/pgjdbc/badge)](https://scorecard.dev/viewer/?uri=github.com/pgjdbc/pgjdbc)
-[![codecov.io](http://codecov.io/github/pgjdbc/pgjdbc/coverage.svg?branch=master)](http://codecov.io/github/pgjdbc/pgjdbc?branch=master)
-[![License](https://img.shields.io/badge/License-BSD--2--Clause-blue.svg)](https://opensource.org/licenses/BSD-2-Clause)
-[![Join the chat at https://gitter.im/pgjdbc/pgjdbc](https://badges.gitter.im/pgjdbc/pgjdbc.svg)](https://gitter.im/pgjdbc/pgjdbc?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
+The Maven coordinates for the CDC driver are `com.aliyun:polardbo-for-cdc:42.7.15.1`. The first
+three version components track pgJDBC, and the fourth is the CDC revision.
+Development builds append `-SNAPSHOT`.
 
-[![Maven Central](https://img.shields.io/maven-central/v/org.postgresql/postgresql)](https://maven-badges.herokuapp.com/maven-central/org.postgresql/postgresql)
-[![Javadocs](http://javadoc.io/badge/org.postgresql/postgresql.svg)](http://javadoc.io/doc/org.postgresql/postgresql)
+```xml
+<dependency>
+  <groupId>com.aliyun</groupId>
+  <artifactId>polardbo-for-cdc</artifactId>
+  <version>42.7.15.1</version>
+</dependency>
+```
 
-## Supported PostgreSQL and Java versions
-The current version of the driver should be compatible with **PostgreSQL 8.4 and higher** using the version 3.0 of the protocol and **Java 8** (JDBC 4.2) or above. Unless you have unusual requirements (running old applications or JVMs), this is the driver you should be using.
+Use `jdbc:polardb://host:5432/database` and `com.aliyun.polardb2.Driver`.
+The driver accepts only the `jdbc:polardb:` scheme. It can share a classpath
+with community pgJDBC, which handles `jdbc:postgresql:`. All public driver
+types, including `PGConnection` and `PGobject`, are in `com.aliyun.polardb2`
+or its subpackages. The CDC driver and `com.aliyun:polardb` share that Java
+namespace. Load one of them per class loader.
 
-PgJDBC regression tests are run against all PostgreSQL versions since 9.1, including "build PostgreSQL from git master" version. There are other derived forks of PostgreSQL but they have not been certified to run with PgJDBC. If you find a bug or regression on supported versions, please file an [Issue](https://github.com/pgjdbc/pgjdbc/issues).
+The Gradle build generates the PolarDB Java packages and JDBC URLs from the
+upstream source tree before compilation. Run `./gradlew :polardbo-for-cdc:build` to
+build the driver. Run `./gradlew :polardbo-for-cdc:verifyPolarJdbcJar` to check
+the package names, URLs and JDBC service provider in the publication JAR.
+<!-- POLAR END -->
 
-> **Note:** PgJDBC versions since 42.8.0 are not guaranteed to work with PostgreSQL older than 9.1.
-
-## Get the Driver
+## Get the upstream PostgreSQL driver
 Most people do not need to compile PgJDBC. You can download the precompiled driver (jar) from the [PostgreSQL JDBC site](https://jdbc.postgresql.org/download/) or using your chosen dependency management tool:
 
 ### Maven Central
@@ -56,36 +65,36 @@ For more information you can read [the PgJDBC driver documentation](https://jdbc
 
 | Implements                          | Class                                          |
 | ----------------------------------- | ---------------------------------------------- |
-| java.sql.Driver                     | **org.postgresql.Driver**                      |
-| javax.sql.DataSource                | org.postgresql.ds.PGSimpleDataSource           |
-| javax.sql.ConnectionPoolDataSource  | org.postgresql.ds.PGConnectionPoolDataSource   |
-| javax.sql.XADataSource              | org.postgresql.xa.PGXADataSource               |
+| java.sql.Driver                     | **com.aliyun.polardb2.Driver**                      |
+| javax.sql.DataSource                | com.aliyun.polardb2.ds.PGSimpleDataSource           |
+| javax.sql.ConnectionPoolDataSource  | com.aliyun.polardb2.ds.PGConnectionPoolDataSource   |
+| javax.sql.XADataSource              | com.aliyun.polardb2.xa.PGXADataSource               |
 
 ### Building the Connection URL
 The driver recognises JDBC URLs of the form:
 ```
-jdbc:postgresql:database
-jdbc:postgresql:
-jdbc:postgresql://host/database
-jdbc:postgresql://host/
-jdbc:postgresql://host:port/database
-jdbc:postgresql://host:port/
-jdbc:postgresql://?service=myservice
+jdbc:polardb:database
+jdbc:polardb:
+jdbc:polardb://host/database
+jdbc:polardb://host/
+jdbc:polardb://host:port/database
+jdbc:polardb://host:port/
+jdbc:polardb://?service=myservice
 ```
 The general format for a JDBC URL for connecting to a PostgreSQL server is as follows, with items in square brackets ([ ]) being optional:
 ```
-jdbc:postgresql:[//host[:port]/][database][?property1=value1[&property2=value2]...]
+jdbc:polardb:[//host[:port]/][database][?property1=value1[&property2=value2]...]
 ```
 where:
- * **jdbc:postgresql:** (Required) is known as the sub-protocol and is constant.
- * **host** (Optional) is the server address to connect. This could be a DNS or IP address, or it could be *localhost* or *127.0.0.1* for the local computer. To specify an IPv6 address your must enclose the host parameter with square brackets (jdbc:postgresql://[::1]:5740/accounting). Defaults to `localhost`.
+ * **jdbc:polardb:** (Required) is known as the sub-protocol and is constant.
+ * **host** (Optional) is the server address to connect. This could be a DNS or IP address, or it could be *localhost* or *127.0.0.1* for the local computer. To specify an IPv6 address your must enclose the host parameter with square brackets (jdbc:polardb://[::1]:5740/accounting). Defaults to `localhost`.
  * **port** (Optional) is the port number listening on the host. Defaults to `5432`.
  * **database** (Optional) is the database name. Defaults to the same name as the *user name* used in the connection.
  * **propertyX** (Optional) is one or more option connection properties. For more information see *Connection properties*.
 
 ### Logging
-PgJDBC uses java.util.logging for logging.
-To configure log levels and control log output destination (e.g. file or console), configure your java.util.logging properties accordingly for the org.postgresql logger.
+The CDC driver uses the `com.aliyun.polardb2` logger in `java.util.logging`.
+For example, set `com.aliyun.polardb2.level=FINE` in `logging.properties` to enable debug logging for this driver.
 Note that the most detailed log levels, "`FINEST`", may include sensitive information such as connection details, query SQL, or command parameters.
 
 #### Connection Properties
@@ -98,7 +107,7 @@ In addition to the standard connection parameters the driver supports a number o
 | options                       | String |          null           | Specify 'options' connection initialization parameter.                                                                                                                                                                                                                                                                                        |
 | service                       | String |          null           | Specify 'service' name described in pg_service.conf file. References: [The Connection Service File](https://www.postgresql.org/docs/current/libpq-pgservice.html) and [The Password File](https://www.postgresql.org/docs/current/libpq-pgpass.html). 'service' file can provide all properties including 'hostname=', 'port=' and 'dbname='. |
 | ssl                           | Boolean |          false          | Control use of SSL (true value causes SSL to be required)                                                                                                                                                                                                                                                                                    |
-| sslfactory                    | String | org.postgresql.ssl.LibPQFactory | Provide a SSLSocketFactory class when using SSL.                                                                                                                                                                                                                                                                                      |
+| sslfactory                    | String | com.aliyun.polardb2.ssl.LibPQFactory | Provide a SSLSocketFactory class when using SSL.                                                                                                                                                                                                                                                                                      |
 | sslfactoryarg (deprecated)    | String |          null           | Argument forwarded to constructor of SSLSocketFactory class.                                                                                                                                                                                                                                                                                  |
 | sslmode                       | String |         prefer          | Controls the preference for opening using an SSL encrypted connection.                                                                                                                                                                                                                                                                        |
 | sslcert                       | String |          null           | The location of the client's SSL certificate                                                                                                                                                                                                                                                                                                  |
@@ -129,7 +138,7 @@ In addition to the standard connection parameters the driver supports a number o
 | sslResponseTimeout            | Integer |          5000           | Socket timeout in milliseconds waiting for a response from a request for SSL upgrade from the server.                                                                                                                                                                                                                                        |
 | tcpKeepAlive                  | Boolean |          false          | Enable or disable TCP keep-alive.                                                                                                                                                                                                                                                                                                            |
 | tcpNoDelay                    | Boolean |          true           | Enable or disable TCP no delay.                                                                                                                                                                                                                                                                                                              |
-| ApplicationName               | String  | PostgreSQL JDBC Driver   | The application name (require server version >= 9.0). If assumeMinServerVersion is set to >= 9.0 this will be sent in the startup packets, otherwise after the connection is made                                                                                                                                                           |
+| ApplicationName               | String  | PolarDB CDC JDBC Driver  | The application name (require server version >= 9.0). If assumeMinServerVersion is set to >= 9.0 this will be sent in the startup packets, otherwise after the connection is made                                                                                                                                                           |
 | readOnly                      | Boolean |          false          | Puts this connection in read-only mode                                                                                                                                                                                                                                                                                                       |
 | readOnlyMode                  | String |          transaction   | Specifies the behavior when a connection is set to be read only, possible values: ignore, transaction, always                                                                                                                                                                                                                                  |
 | disableColumnSanitiser        | Boolean |          false          | Enable optimization that disables column name sanitiser                                                                                                                                                                                                                                                                                      |

@@ -46,7 +46,7 @@ my $fetch = sub {
 
 sub authorUrl {
   my $sha = (shift);
-  my $res = $fetch->("https://api.github.com/repos/pgjdbc/pgjdbc/commits/$sha");
+  my $res = $fetch->("https://api.github.com/repos/aliyun/polardb_for_jdbc/commits/$sha");
   if ($res->{info} != 200) {
     return
   }
@@ -84,7 +84,7 @@ while(<>) {
   my $pr = '';
   # PR id can be either "... (#42)" or just "... #42"
   if ($subject =~ /\(?#(\d+)\)?/) {
-    $subject =~ s;\(?#(\d+)\)?;[PR \1](https://github.com/pgjdbc/pgjdbc/pull/\1);;
+    $subject =~ s;\(?#(\d+)\)?;[PR \1](https://github.com/aliyun/polardb_for_jdbc/pull/\1);;
   } else {
     my $body = `git log --format='%B' -n 1 $sha`;
 
@@ -93,11 +93,11 @@ while(<>) {
     }
   }
   if ($pr != '') {
-    $pr = ' [PR '.$pr.'](https://github.com/pgjdbc/pgjdbc/pull/'.$pr.')';
+    $pr = ' [PR '.$pr.'](https://github.com/aliyun/polardb_for_jdbc/pull/'.$pr.')';
   }
   $subject =~ s/^\s+/* /;
 
-  print $subject.$pr." [".$shortSha."](https://github.com/pgjdbc/pgjdbc/commit/$sha)\n";
+  print $subject.$pr." [".$shortSha."](https://github.com/aliyun/polardb_for_jdbc/commit/$sha)\n";
 }
 
 print "<a name=\"contributors_{{ page.version }}\"></a>\n";

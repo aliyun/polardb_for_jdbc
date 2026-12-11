@@ -12,12 +12,11 @@ guidelines and an example for developers to add new test cases.
 
 Java 17+ is required to build pgjdbc. We recommend installing [Java 17](https://javaalmanac.io/jdk/17/).
 
-You need to install and build the PostgreSQL JDBC driver source
-tree. You can download it from https://github.com/pgjdbc/pgjdbc.  See
-[README](https://github.com/pgjdbc/pgjdbc) in that project for more information.
+See the [README](README.md) for instructions on building the
+[PolarDB CDC JDBC driver](https://github.com/aliyun/polardb_for_jdbc).
 
 In this Howto we'll use `$JDBC_SRC` to refer to the top-level directory
-of the JDBC driver source tree.  The test suite is the directory where you cloned the https://github.com/pgjdbc/pgjdbc project from GitHub.
+of the JDBC driver source tree.
 
 ## 3 - Test PostgreSQL Database
 
@@ -200,7 +199,7 @@ behaviour or the intended implementation of a feature?
 
 ## 7 - Example
 
-See [BlobTest.java](https://github.com/pgjdbc/pgjdbc/blob/master/pgjdbc/src/test/java/org/postgresql/test/jdbc2/BlobTest.java) for an example of a unit test that creates  test table, runs a test, and then drops the table. There are other tests in [pgjdbc/src/test/java/org/postgresql](https://github.com/pgjdbc/pgjdbc/tree/master/pgjdbc/src/test/java/org/postgresql) which you can use an examples. Please add your own tests in this location.
+See [BlobTest.java](pgjdbc/src/test/java/org/postgresql/test/jdbc2/BlobTest.java) for an example of a unit test that creates  test table, runs a test, and then drops the table. There are other tests in [pgjdbc/src/test/java/org/postgresql](pgjdbc/src/test/java/org/postgresql) which you can use an examples. Please add your own tests in this location.
 
 ## 8 - SSL tests
 

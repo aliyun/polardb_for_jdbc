@@ -9,11 +9,13 @@ dependencies {
         }
     }
 
-    testImplementation(projects.postgresql) {
+    // POLAR DIFF
+    testImplementation(projects.polardboForCdc) {
         attributes {
             attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.SHADOWED))
         }
     }
+    // POLAR END
     testImplementation(projects.testkit)
 
     testImplementation("junit:junit:4.13.2")

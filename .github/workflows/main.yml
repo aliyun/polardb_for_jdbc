@@ -77,7 +77,9 @@ jobs:
         with:
           read-only: false
           job-id: checker-jdk21
-          arguments: --scan --no-parallel --no-daemon -PenableCheckerframework classes :postgresql:compileJava11
+          # POLAR DIFF
+          arguments: --scan --no-parallel --no-daemon -PenableCheckerframework classes :polardbo-for-cdc:compileJava11
+          # POLAR END
 
   source-distribution-check:
     name: Source distribution
@@ -107,15 +109,19 @@ jobs:
         shell: bash
         # language=bash
         run: |
-          tar xzf postgresql-1.0-jdbc-src.tar.gz
-          cd postgresql-1.0-jdbc-src
+          # POLAR DIFF
+          tar xzf polardbo-for-cdc-1.0-jdbc-src.tar.gz
+          cd polardbo-for-cdc-1.0-jdbc-src
+          # POLAR END
           mvn --batch-mode --fail-at-end --show-version verify
       - name: Attach heap dump if any
         if: ${{ failure() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: pgjdbc-heapdump-source-distribution
-          path: pgjdbc/build/distributions/postgresql-1.0-jdbc-src/target/surefire-reports/*.hprof
+          # POLAR DIFF
+          path: pgjdbc/build/distributions/polardbo-for-cdc-1.0-jdbc-src/target/surefire-reports/*.hprof
+          # POLAR END
 
   matrix_prep:
     name: Matrix Preparation

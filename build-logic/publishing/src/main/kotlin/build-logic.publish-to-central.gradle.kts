@@ -4,7 +4,6 @@ import com.github.vlsi.gradle.dsl.configureEach
 import org.gradle.api.publish.internal.PublicationInternal
 import com.github.vlsi.gradle.publishing.dsl.simplifyXml
 import org.gradle.kotlin.dsl.support.serviceOf
-import java.util.Locale
 
 plugins {
     id("java-library")
@@ -96,14 +95,15 @@ publishing {
         }
         pom {
             simplifyXml()
-            val capitalizedName = project.name
-                .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
-            name.set(
-                (project.findProperty("artifact.name") as? String) ?: "pgdjbc $capitalizedName"
-            )
-            description.set(project.description ?: "PostgreSQL JDBC Driver $capitalizedName")
+            // POLAR DIFF
+            val repositoryUrl = "https://github.com/aliyun/polardb_for_jdbc"
+            val organizationName = project.property("artifact.vendor") as String
+            val vendorUrl = "https://www.alibabacloud.com"
+            name.set(project.property("artifact.name") as String)
+            description.set(project.property("artifact.description") as String)
             inceptionYear.set("1997")
-            url.set("https://jdbc.postgresql.org")
+            url.set(project.property("artifact.url") as String)
+            // POLAR END
             licenses {
                 license {
                     name.set("BSD-2-Clause")
@@ -112,59 +112,30 @@ publishing {
                     distribution.set("repo")
                 }
             }
+            // POLAR DIFF
             organization {
-                name.set("PostgreSQL Global Development Group")
-                url.set("https://jdbc.postgresql.org/")
+                name.set(organizationName)
+                url.set(vendorUrl)
             }
             developers {
                 developer {
-                    id.set("davecramer")
-                    name.set("Dave Cramer")
-                }
-                developer {
-                    id.set("jurka")
-                    name.set("Kris Jurka")
-                }
-                developer {
-                    id.set("oliver")
-                    name.set("Oliver Jowett")
-                }
-                developer {
-                    id.set("ringerc")
-                    name.set("Craig Ringer")
-                }
-                developer {
-                    id.set("vlsi")
-                    name.set("Vladimir Sitnikov")
-                }
-                developer {
-                    id.set("bokken")
-                    name.set("Brett Okken")
-                }
-                developer {
-                    id.set("sehrope")
-                    name.set("Sehrope Sarkuni")
+                    id.set("polardb")
+                    name.set("PolarDB Development Team")
+                    organization.set(organizationName)
+                    organizationUrl.set(vendorUrl)
                 }
             }
             issueManagement {
                 system.set("GitHub issues")
-                url.set("https://github.com/pgjdbc/pgjdbc/issues")
-            }
-            mailingLists {
-                mailingList {
-                    name.set("PostgreSQL JDBC development list")
-                    subscribe.set("https://lists.postgresql.org/")
-                    unsubscribe.set("https://lists.postgresql.org/unsubscribe/")
-                    post.set("pgsql-jdbc@postgresql.org")
-                    archive.set("https://www.postgresql.org/list/pgsql-jdbc/")
-                }
+                url.set("$repositoryUrl/issues")
             }
             scm {
-                connection.set("scm:git:https://github.com/pgjdbc/pgjdbc.git")
-                developerConnection.set("scm:git:https://github.com/pgjdbc/pgjdbc.git")
-                url.set("https://github.com/pgjdbc/pgjdbc")
+                connection.set("scm:git:$repositoryUrl.git")
+                developerConnection.set("scm:git:$repositoryUrl.git")
+                url.set(repositoryUrl)
                 tag.set("HEAD")
             }
+            // POLAR END
         }
     }
 }

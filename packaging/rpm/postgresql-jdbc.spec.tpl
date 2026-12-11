@@ -37,7 +37,7 @@
 # (manual effort!) so both Fedora and Upstream can benefit from automatic
 # packaging CI, this is now done in Fedora Copr projects [3, 4].
 # [1] https://src.fedoraproject.org/rpms/postgresql-jdbc
-# [2] https://github.com/pgjdbc/pgjdbc/tree/master/packaging/rpm
+# [2] https://github.com/aliyun/polardb_for_jdbc/tree/HEAD/packaging/rpm
 # [3] https://copr.fedorainfracloud.org/coprs/g/pgjdbc/pgjdbc/
 # [4] https://copr.fedorainfracloud.org/coprs/g/pgjdbc/pgjdbc-ci/
 # ============================================================================
@@ -54,7 +54,9 @@ Release:	GENERATED
 License:	BSD-2-Clause
 URL:		http://jdbc.postgresql.org/
 
-Source0:	https://repo1.maven.org/maven2/org/postgresql/postgresql/%{version}/postgresql-%{version}-jdbc-src.tar.gz
+# POLAR DIFF
+Source0:	https://repo1.maven.org/maven2/com/aliyun/polardbo-for-cdc/%{version}/polardbo-for-cdc-%{version}-jdbc-src.tar.gz
+# POLAR END
 Provides:	pgjdbc = %version-%release
 
 BuildArch:	noarch
@@ -96,7 +98,9 @@ This package contains the API Documentation for %{name}.
 %prep
 %setup -c -q
 
-mv postgresql-%{version}-jdbc-src/* .
+# POLAR DIFF
+mv polardbo-for-cdc-%{version}-jdbc-src/* .
+# POLAR END
 
 # remove any binary libs
 find -type f \( -name "*.jar" -or -name "*.class" \) | xargs rm -f
@@ -108,18 +112,17 @@ find -type f \( -name "*.jar" -or -name "*.class" \) | xargs rm -f
 %pom_xpath_remove "pom:dependency[pom:artifactId = 'system-stubs-jupiter']"
 
 # Remove the test files depending on system-stubs-jupiter
-rm src/test/java/org/postgresql/test/jdbc2/DriverTest.java \
-   src/test/java/org/postgresql/util/OSUtilTest.java \
-   src/test/java/org/postgresql/util/StubEnvironmentAndProperties.java \
-   src/test/java/org/postgresql/jdbcurlresolver/PgPassParserTest.java \
-   src/test/java/org/postgresql/jdbcurlresolver/PgServiceConfParserTest.java
+rm src/test/java/com/aliyun/polardb2/test/jdbc2/DriverTest.java \
+   src/test/java/com/aliyun/polardb2/util/OSUtilTest.java \
+   src/test/java/com/aliyun/polardb2/util/StubEnvironmentAndProperties.java \
+   src/test/java/com/aliyun/polardb2/jdbcurlresolver/PgPassParserTest.java \
+   src/test/java/com/aliyun/polardb2/jdbcurlresolver/PgServiceConfParserTest.java
 
 # compat symlink: requested by dtardon (libreoffice), reverts part of
 # 0af97ce32de877 commit.
-%mvn_file org.postgresql:postgresql %{name}/postgresql %{name} postgresql
-
-# For compat reasons, make Maven artifact available under older coordinates.
-%mvn_alias org.postgresql:postgresql postgresql:postgresql
+# POLAR DIFF
+%mvn_file com.aliyun:polardbo-for-cdc %{name}/postgresql %{name} postgresql
+# POLAR END
 
 
 %build

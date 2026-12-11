@@ -8,11 +8,13 @@ plugins {
 }
 
 dependencies {
-    jmhImplementation(projects.postgresql) {
+    // POLAR DIFF
+    jmhImplementation(projects.polardboForCdc) {
         attributes {
             attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.SHADOWED))
         }
     }
+    // POLAR END
     jmhImplementation(projects.testkit)
     jmhImplementation("org.roaringbitmap:RoaringBitmap:1.6.14")
     jmhImplementation("it.unimi.dsi:fastutil:8.5.18")

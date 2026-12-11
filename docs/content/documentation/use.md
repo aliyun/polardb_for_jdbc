@@ -138,7 +138,7 @@ Connection conn = DriverManager.getConnection(url);
 
 * **`ssl (`*boolean*`)`** *Default `false`*\
 Connect using SSL, the same as `sslmode=verify-full`, which checks the server certificate and host name. The value can be `true` or empty, as in `?ssl`, and `false` is the same as not setting the property. Any other value is refused. This property is ignored when `sslmode` is set. For more information see [Using SSL](/documentation/ssl/).\
-Setting up the certificates and keys for ssl connection can be tricky see [The test documentation](https://github.com/pgjdbc/pgjdbc/blob/master/certdir/README.md) for detailed examples.
+Setting up the certificates and keys for ssl connection can be tricky see [The test documentation](https://github.com/aliyun/polardb_for_jdbc/blob/HEAD/certdir/README.md) for detailed examples.
 
 * **`sslfactory(`*String*`)`** *Default `org.postgresql.ssl.LibPQFactory`*\
 The provided value is a class name to use as the `SSLSocketFactory` when establishing an SSL connection. 

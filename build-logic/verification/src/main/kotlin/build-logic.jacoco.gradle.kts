@@ -37,8 +37,8 @@ afterEvaluate {
     for (t in arrayOf(testTasks, javaExecTasks)) {
         t.configureEach {
             extensions.findByType<JacocoTaskExtension>()?.apply {
-                // We want collect code coverage for org.postgresql classes only
-                includes?.add("org.postgresql.*")
+                // We want collect code coverage for com.aliyun.polardb2 classes only
+                includes?.add("com.aliyun.polardb2.*")
             }
         }
     }

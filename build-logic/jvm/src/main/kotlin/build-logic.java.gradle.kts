@@ -1,3 +1,4 @@
+import buildlogic.relocatePolarJdbcSources
 import com.github.vlsi.gradle.crlf.CrLfSpec
 import com.github.vlsi.gradle.crlf.LineEndings
 import com.github.vlsi.gradle.dsl.configureEach
@@ -36,6 +37,24 @@ sourceSets {
         }
     }
 }
+
+// POLAR DIFF
+sourceSets.configureEach {
+    val sourceSet = this
+    java.destinationDirectory.set(layout.buildDirectory.dir("classes/polardb/${sourceSet.name}"))
+    val relocated = tasks.register<Sync>(getTaskName("relocate", "Sources")) {
+        into(layout.buildDirectory.dir("generated/polardb/${sourceSet.name}"))
+        include("**/*.java")
+        relocatePolarJdbcSources()
+    }
+    // Capture the final source roots, including Java 11 and generated DriverInfo.
+    afterEvaluate {
+        val originalDirs = sourceSet.java.srcDirs.toList()
+        relocated.configure { from(originalDirs) }
+        sourceSet.java.setSrcDirs(listOf(relocated))
+    }
+}
+// POLAR END
 
 project.configure<com.github.vlsi.jandex.JandexExtension> {
     skipIndexFileGeneration()
@@ -136,7 +155,9 @@ afterEvaluate {
 tasks.configureEach<Jar> {
     manifest {
         attributes["Bundle-License"] = "BSD-2-Clause"
-        attributes["Implementation-Title"] = "PostgreSQL JDBC Driver"
+        // POLAR DIFF
+        attributes["Implementation-Title"] = project.findProperty("artifact.name") ?: "PostgreSQL JDBC Driver"
+        // POLAR END
         attributes["Implementation-Version"] = project.version
         val jdbcSpec = props.string("jdbc.specification.version")
         if (jdbcSpec.isNotBlank()) {
@@ -144,7 +165,9 @@ tasks.configureEach<Jar> {
             attributes["Specification-Version"] = jdbcSpec
             attributes["Specification-Title"] = "JDBC"
         }
-        attributes["Implementation-Vendor"] = "PostgreSQL Global Development Group"
-        attributes["Implementation-Vendor-Id"] = "org.postgresql"
+        // POLAR DIFF
+        attributes["Implementation-Vendor"] = project.findProperty("artifact.vendor") ?: "PostgreSQL Global Development Group"
+        attributes["Implementation-Vendor-Id"] = project.findProperty("artifact.group") ?: project.group.toString()
+        // POLAR END
     }
 }

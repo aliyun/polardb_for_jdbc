@@ -21,11 +21,13 @@ val byteBuddyAgentClasspath = configurations.resolvable("byteBuddyAgentClasspath
 }
 
 dependencies {
-    testImplementation(projects.postgresql) {
+    // POLAR DIFF
+    testImplementation(projects.polardboForCdc) {
         attributes {
             attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.SHADOWED))
         }
     }
+    // POLAR END
     byteBuddyAgent("net.bytebuddy:byte-buddy-agent:1.18.8")
     testImplementation(projects.testkit)
     testImplementation(platform("org.mockito:mockito-bom:5.23.0"))

@@ -6,7 +6,7 @@ draft: false
 
 ## Maintainers
 
-Please do not contact the maintainers directly unless you have a specific need to contact just them.  Please use the [Github discussions](https://github.com/pgjdbc/pgjdbc/discussions) if at all possible.
+Please do not contact the maintainers directly unless you have a specific need to contact just them.  Please use the [issue tracker](https://github.com/aliyun/polardb_for_jdbc/issues) if at all possible.
 
 ### Primary maintainers
 
@@ -29,7 +29,7 @@ The original JDBC driver was written by Adrian Hall. Peter Mount and Barry Lind 
 
 ## Developers
 
-Most recent contributors can be found [here](https://github.com/pgjdbc/pgjdbc/graphs/contributors)
+Most recent contributors can be found [here](https://github.com/aliyun/polardb_for_jdbc/graphs/contributors)
 
 ## Translators
 

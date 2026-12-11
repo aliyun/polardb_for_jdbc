@@ -28,7 +28,7 @@ plugins.withId("java") {
             // licenseHeaderFile(licenseHeaderFile)
             importOrder(
                 "static ",
-                "org.postgresql.",
+                "org.postgresql.", "com.aliyun.polardb2.",
                 "",
                 "java.",
                 "javax."

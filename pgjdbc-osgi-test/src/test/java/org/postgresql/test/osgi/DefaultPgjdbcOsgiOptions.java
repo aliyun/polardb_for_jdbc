@@ -36,7 +36,9 @@ public class DefaultPgjdbcOsgiOptions {
         mavenBundle("org.ow2.asm", "asm-util").versionAsInProject(),
         // spifly requires for osgi.extender=osgi.serviceloader.registrar
         mavenBundle("org.apache.aries.spifly", "org.apache.aries.spifly.dynamic.bundle").versionAsInProject(),
-        mavenBundle("org.postgresql", "postgresql").versionAsInProject(),
+        // POLAR DIFF
+        mavenBundle("com.aliyun", "polardbo-for-cdc").versionAsInProject(),
+        // POLAR END
         systemProperty("logback.configurationFile")
             .value(System.getProperty("logback.configurationFile")),
         mavenBundle("org.slf4j", "slf4j-api").versionAsInProject(),

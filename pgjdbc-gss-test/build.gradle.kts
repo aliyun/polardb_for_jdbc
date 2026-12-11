@@ -9,11 +9,13 @@ plugins {
 }
 
 dependencies {
-    testImplementation(projects.postgresql) {
+    // POLAR DIFF
+    testImplementation(projects.polardboForCdc) {
         attributes {
             attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.SHADOWED))
         }
     }
+    // POLAR END
 }
 
 // The GSS test spawns a local Kerberos KDC and PostgreSQL server, then connects over GSSAPI.

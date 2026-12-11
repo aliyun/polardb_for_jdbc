@@ -43,7 +43,7 @@ aliases:
     - "/documentation/94/ssl-factory.html"
 ---
 
-Configuring the PostgreSQL® server for SSL is covered in the [main documentation](https://www.postgresql.org/docs/current/ssl-tcp.html), so it will not be repeated here. There are also instructions in the source [certdir](https://github.com/pgjdbc/pgjdbc/tree/master/certdir)
+Configuring the PostgreSQL® server for SSL is covered in the [main documentation](https://www.postgresql.org/docs/current/ssl-tcp.html), so it will not be repeated here. There are also instructions in the source [certdir](https://github.com/aliyun/polardb_for_jdbc/tree/HEAD/certdir)
 Before trying to access your SSL enabled server from Java, make sure
 you can get to it via **psql**. You should see output like the following
 if you have established a SSL  connection.
@@ -131,7 +131,7 @@ For any other extension (including ".key"), the driver inspects the first 64 KiB
 > **NOTE**
 >
 > When using a PKCS-12 client certificate the name or alias *MUST* be `user` when using `openssl pkcs12 -export -name user ...`
-There are complete examples of how to export the certificate in the [certdir](https://raw.githubusercontent.com/pgjdbc/pgjdbc/master/certdir/Makefile) Makefile
+There are complete examples of how to export the certificate in the [certdir](https://github.com/aliyun/polardb_for_jdbc/blob/HEAD/certdir/Makefile) Makefile
 
 > **NOTE**
 >

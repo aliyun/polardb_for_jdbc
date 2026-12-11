@@ -1,6 +1,6 @@
 # Guidelines for Contributing
 
-Thank you so much for wanting to contribute to **PostgreSQL JDBC Driver**!
+Thank you so much for wanting to contribute to **PolarDB CDC JDBC Driver**!
 
 The purpose of the *Guidelines for Contributing* is to create a collaboration baseline.
 **Do NOT** blindly obey these guidelines, use them (after understanding) where they make sense.
@@ -47,9 +47,7 @@ For enhancements request keep reading the *Ideas, enhancements and new features*
 
 ### Ideas, enhancements and new features
 
-If you have ideas or proposed changes, please post on the
-[mailing list](https://www.postgresql.org/list/pgsql-jdbc/) or open a detailed,
-specific [GitHub issue](https://github.com/pgjdbc/pgjdbc/issues/new).
+To suggest a change, open a [GitHub issue](https://github.com/aliyun/polardb_for_jdbc/issues/new).
 
 Think about how the change would affect other users, what side effects it
 might have, how practical it is to implement, what implications it would
@@ -99,7 +97,7 @@ Additionally, in order to update translations (not typical), you will need the f
 
 The PgJDBC project uses git for version control. You can check out the current code by running:
 
-    git clone https://github.com/pgjdbc/pgjdbc.git
+    git clone https://github.com/aliyun/polardb_for_jdbc.git
 
 ## Compiling with Gradle on the command line
 
@@ -119,9 +117,9 @@ on a command line (the outputs are located in the relevant:
     ./gradlew -PenableErrorprone  -PenableCheckerframework classes # verify code with Error Prone tool and Checkerframework
 
     ./gradlew test # execute tests
-    ./gradlew test --tests org.postgresql.test.ssl.SslTest # execute test by class
+    ./gradlew test --tests com.aliyun.polardb2.test.ssl.SslTest # execute test by class
     ./gradlew test -PincludeTestTags=!org.postgresql.test.SlowTests # skip slow tests
-    ./gradlew test -PjdkTestVersion=21 --tests org.postgresql.test.ssl.SslTest # execute test with Java 21
+    ./gradlew test -PjdkTestVersion=21 --tests com.aliyun.polardb2.test.ssl.SslTest # execute test with Java 21
     ./gradlew sourceDistributionTest # prepare source distribution.tar.gz, unpack it, and execute tests with Maven to verify the source distribution
 
     ./gradlew parameters # list most build parameters like jdkTestVersion above
@@ -166,7 +164,7 @@ This project defines a [manual release workflow](.github/workflows/release.yml).
 
 The suggested flow is as follows:
 1. Prepare release notes, commit it to Git.
-2. Open the "release" action at 👉 [Actions tab → release.yml](https://github.com/pgjdbc/pgjdbc/actions/workflows/release.yml).
+2. Open the "release" action at 👉 [Actions tab → release.yml](https://github.com/aliyun/polardb_for_jdbc/actions/workflows/release.yml).
 3. Click "run workflow".
 4. Set "Release version number" if you want to bump the version before the release. Note: if the current version already exists, then the release workflow would abort.
 5. Click "Run workflow"
@@ -215,7 +213,7 @@ specific documentation on how to install JDBC drivers.
 
 ## Bug reports, patches and development
 
-PgJDBC development is carried out on the [PgJDBC mailing list](https://jdbc.postgresql.org/community/mailinglist.html) and on [GitHub](https://github.com/pgjdbc/pgjdbc).
+PolarDB JDBC development is hosted on [GitHub](https://github.com/aliyun/polardb_for_jdbc).
 
 Set of "backend protocol missing features" is collected in [backend_protocol_v4_wanted_features.md](backend_protocol_v4_wanted_features.md)
 
@@ -297,7 +295,7 @@ support for on-demand compile, debugging, etc, you can use the following approac
 
 * File -> Import ...
 * Then choose Existing Gradle Project and proceed with the import.
-* Pick `git`, select `https://github.com/pgjdbc/pgjdbc.git` URL.
+* Pick `git`, select `https://github.com/aliyun/polardb_for_jdbc.git` URL.
 * Click finish
 
 Configure format configuration:
@@ -347,7 +345,7 @@ as required.
 
 To execute the Checker Framework locally please use the following command:
 
-    ./gradlew -PenableCheckerframework :postgresql:classes
+    ./gradlew -PenableCheckerframework :polardbo-for-cdc:classes
 
 Notable items:
 

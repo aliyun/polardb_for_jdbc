@@ -20,6 +20,6 @@ forbiddenApis {
 }
 
 tasks.configureEach<CheckForbiddenApis> {
-    exclude("**/org/postgresql/util/internal/FileUtils.class")
-    exclude("**/org/postgresql/util/internal/JvmHeapAccess.class")
+    exclude("**/com/aliyun/polardb2/util/internal/FileUtils.class")
+    exclude("**/com/aliyun/polardb2/util/internal/JvmHeapAccess.class")
 }

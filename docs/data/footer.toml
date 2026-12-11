@@ -11,7 +11,7 @@ url = "https://www.postgresql.org/"
 title = "Community"
 [[external.links]]
 name = "Github"
-url = "https://github.com/pgjdbc/pgjdbc"
+url = "https://github.com/aliyun/polardb_for_jdbc"
 [[external.links]]
 name = "Slack"
 url = "https://postgresteam.slack.com/"

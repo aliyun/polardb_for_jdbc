@@ -77,7 +77,7 @@ To compile the driver simply run **`gradlew assemble`** or **`gradlew build`** i
 
 Where MM is the major version, nn is the minor version and pp is the patch version. Versions for JDBC3 and lower can be found [here](https://repo1.maven.org/maven2/org/postgresql/postgresql/9.2-1003-jdbc3/)
 
-This is a very brief outline of how to build the driver. Much more detailed information can be found on the [github repo](https://github.com/pgjdbc/pgjdbc/blob/master/CONTRIBUTING.md)
+This is a very brief outline of how to build the driver. Much more detailed information can be found on the [github repo](https://github.com/aliyun/polardb_for_jdbc/blob/HEAD/CONTRIBUTING.md)
 
 Even though the JDBC driver should be built with Gradle, for situations, where use of Gradle is not possible, e.g.,
 when building pgJDBC for distributions, the pgJDBC Gradle build provides a convenience source release artifact `*-src.tar.gz` - a Maven-based project.

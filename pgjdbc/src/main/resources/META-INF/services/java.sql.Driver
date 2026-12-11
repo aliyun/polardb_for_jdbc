@@ -1,1 +1,3 @@
-org.postgresql.Driver
+# POLAR DIFF
+com.aliyun.polardb2.Driver
+# POLAR END

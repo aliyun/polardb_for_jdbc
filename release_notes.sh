@@ -28,7 +28,7 @@ fi
 PREV_VERSION=`git describe --match 'REL*' --abbrev=0`
 
 echo ---
-echo title:  "PostgreSQL JDBC Driver ${VERS} Released"
+echo title:  "PolarDB CDC JDBC Driver ${VERS} Released"
 echo date:   $(date '+%Y-%m-%d %H:%M:%S %z')
 echo categories:
 echo '  - new_release'
@@ -55,5 +55,5 @@ else
   sed -i -e "s/^## \[Unreleased\]$/## [Unreleased]\\$NL### Changed\\$NL\\$NL### Added\\$NL\\$NL### Fixed\\$NL\\$NL## [${VERS}] (${DATE_YMD})/" CHANGELOG.md
   sed -i -e "s/^\[Unreleased\]: /[${VERS}]: /" CHANGELOG.md
   sed -i -e "s/$PREV_VERSION\.\.\.HEAD/$PREV_VERSION...REL${VERS}/" CHANGELOG.md
-  echo "[Unreleased]: https://github.com/pgjdbc/pgjdbc/compare/REL${VERS}...HEAD" >> CHANGELOG.md
+  echo "[Unreleased]: https://github.com/aliyun/polardb_for_jdbc/compare/REL${VERS}...HEAD" >> CHANGELOG.md
 fi

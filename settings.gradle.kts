@@ -45,11 +45,13 @@ if (providers.gradleProperty("jdkTestVersion").orNull?.toInt() != 8) {
     // Mockito requires Java 11+
     include("pgjdbc-mockito-test")
 }
-include("postgresql")
+// POLAR DIFF
+include("polardbo-for-cdc")
 include("testkit")
 include("pgjdbc-gss-test")
 
-project(":postgresql").projectDir = file("pgjdbc")
+project(":polardbo-for-cdc").projectDir = file("pgjdbc")
+// POLAR END
 
 // See https://github.com/gradle/gradle/issues/1348#issuecomment-284758705 and
 // https://github.com/gradle/gradle/issues/5321#issuecomment-387561204

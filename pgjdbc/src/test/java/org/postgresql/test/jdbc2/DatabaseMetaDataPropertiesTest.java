@@ -209,7 +209,9 @@ class DatabaseMetaDataPropertiesTest {
     DatabaseMetaData dbmd = con.getMetaData();
     assertNotNull(dbmd);
 
-    assertEquals("PostgreSQL JDBC Driver", dbmd.getDriverName());
+    // POLAR DIFF
+    assertEquals("PolarDB CDC JDBC Driver", dbmd.getDriverName());
+    // POLAR END
     assertEquals(DriverInfo.DRIVER_VERSION, dbmd.getDriverVersion());
     assertEquals(new Driver().getMajorVersion(), dbmd.getDriverMajorVersion());
     assertEquals(new Driver().getMinorVersion(), dbmd.getDriverMinorVersion());

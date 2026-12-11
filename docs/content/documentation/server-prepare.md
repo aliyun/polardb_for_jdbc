@@ -1091,4 +1091,4 @@ try (Connection con = DriverManager.getConnection(url, "postgres", "somepassword
 }
 ```
 
-More examples can be found in the [Copy Test Code](https://github.com/pgjdbc/pgjdbc/blob/master/pgjdbc/src/test/java/org/postgresql/test/jdbc2/CopyTest.java)
+More examples can be found in the [Copy Test Code](https://github.com/aliyun/polardb_for_jdbc/blob/HEAD/pgjdbc/src/test/java/org/postgresql/test/jdbc2/CopyTest.java)

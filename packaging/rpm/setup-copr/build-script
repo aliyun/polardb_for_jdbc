@@ -6,7 +6,7 @@
 set -e
 set -o pipefail
 
-clone_url_parent=https://github.com/pgjdbc/pgjdbc.git
+clone_url_parent=https://github.com/aliyun/polardb_for_jdbc.git
 
 workdir=$(basename "$clone_url_parent")
 workdir=${workdir%%.git}
@@ -33,10 +33,12 @@ cd "$workdir"
 test -f "$hook_payload" && webhook-checkout "$hook_payload"
 
 # generate source tarball
-./gradlew :postgresql:sourceDistribution -Prelease -PjdkBuildVersion=21 -Psigning.gpg.enabled=OFF
+# POLAR DIFF
+./gradlew :polardbo-for-cdc:sourceDistribution -Prelease -PjdkBuildVersion=21 -Psigning.gpg.enabled=OFF
 
 project_version=$(grep pgjdbc.version gradle.properties | cut -d "=" -f2-)
-cp pgjdbc/build/distributions/postgresql-$project_version-jdbc-src.tar.gz "$resultdir"
+cp pgjdbc/build/distributions/polardbo-for-cdc-$project_version-jdbc-src.tar.gz "$resultdir"
+# POLAR END
 
 git_rev=$(git rev-parse --short=7 HEAD)
 date_rev=$(date +%Y%m%d_%H%M%S)
@@ -46,7 +48,7 @@ cd packaging/rpm
 
 spec=postgresql-jdbc.spec
 sed -e "s!^Release:.*\$!Release: 1.$release%{?dist}!" \
-    -e "s!^Version:.*\$!Version: $project_version!" \
+    -e "s!^Version:.*\$!Version: ${project_version}!" \
     "$spec.tpl" > "$spec"
 
 cp "$spec" "$resultdir"

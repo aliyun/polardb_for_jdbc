@@ -25,19 +25,20 @@ jobs:
           INPUT_VERSION: ${{ inputs.version }}
         # language=bash
         run: |
-          # Ensure we release from master or release/** branches, ensure version number follows semver
+          # POLAR DIFF
           BRANCH_NAME=${GITHUB_REF##refs/heads/}
-          if [[ ! "$BRANCH_NAME" =~ ^(master|release/.+)$ ]]; then
-            echo "Error: Release must be created from 'master' or 'release/**' branch. Current branch is '$BRANCH_NAME'"
+          if [[ ! "$BRANCH_NAME" =~ ^(master|release/.+|POLARDB_14_CDC_STABLE)$ ]]; then
+            echo "Error: Release must be created from 'master', 'release/**', or 'POLARDB_14_CDC_STABLE'. Current branch is '$BRANCH_NAME'"
             exit 1
           fi
 
-          # Validate version follows semver or is empty
+          # A release appends the CDC revision to the upstream pgJDBC version.
           VERSION="$INPUT_VERSION"
-          if [[ -n "$VERSION" && ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Error: Version must be blank or follow semantic versioning format (x.y.z). Got '$VERSION'"
+          if [[ -n "$VERSION" && ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Error: Version must be blank or have four numeric components (major.minor.patch.revision). Got '$VERSION'"
             exit 1
           fi
+          # POLAR END
 
       - name: Checkout code
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
@@ -111,7 +112,9 @@ jobs:
       - name: Publish to Central Portal
         uses: burrunan/gradle-cache-action@4b67497abd37a511d6c1dc6299bdd84ff39f7bf5 # v3.0.2
         with:
-          arguments: publishAggregationToCentralPortal :postgresql:publishAllPublicationsToTmp-mavenRepository
+          # POLAR DIFF
+          arguments: publishAggregationToCentralPortal :polardbo-for-cdc:publishAllPublicationsToTmp-mavenRepository
+          # POLAR END
           # language=properties
           properties: |
             release=true
@@ -148,8 +151,10 @@ jobs:
             const {RELEASE_ID, VERSION} = process.env;
             // The jar and its detached PGP signature staged by the publish step. Paths are fixed,
             // so a missing file means the publish step failed to produce it.
-            const artifactDir = `pgjdbc/build/local-maven-repo/org/postgresql/postgresql/${VERSION}`;
-            const artifactName = `postgresql-${VERSION}.jar`;
+            // POLAR DIFF
+            const artifactDir = `pgjdbc/build/local-maven-repo/com/aliyun/polardbo-for-cdc/${VERSION}`;
+            const artifactName = `polardbo-for-cdc-${VERSION}.jar`;
+            // POLAR END
             const uploadFiles = [
                 [artifactName, `${artifactDir}/${artifactName}`],
                 [`${artifactName}.asc`, `${artifactDir}/${artifactName}.asc`],
@@ -189,15 +194,16 @@ jobs:
                 });
             }
 
-      - name: Compute the next patch version
+      - name: Compute the next CDC revision
         id: next_version
         env:
           RELEASE_VERSION: ${{ steps.release_version.outputs.version }}
         # language=bash
         run: |
-          # Compute the next patch version
-          IFS='.' read -r major minor patch <<< "$RELEASE_VERSION"
-          next_version="${major}.${minor}.$((patch + 1))"
+          # Compute the next CDC revision
+          upstream="${RELEASE_VERSION%.*}"
+          revision="${RELEASE_VERSION##*.}"
+          next_version="${upstream}.$((10#$revision + 1))"
           echo "Next version: $next_version"
           echo "version=$next_version" >> "$GITHUB_OUTPUT"
 

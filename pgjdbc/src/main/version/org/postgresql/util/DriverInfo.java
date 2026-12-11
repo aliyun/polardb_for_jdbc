@@ -14,7 +14,9 @@ public final class DriverInfo {
   }
 
   // Driver name
-  public static final String DRIVER_NAME = "PostgreSQL JDBC Driver";
+  // POLAR DIFF
+  public static final String DRIVER_NAME = "/*$driver.name$*/";
+  // POLAR END
   public static final String DRIVER_SHORT_NAME = "PgJDBC";
   public static final String DRIVER_VERSION = "/*$version$*/";
   public static final String DRIVER_FULL_NAME = DRIVER_NAME + " " + DRIVER_VERSION;

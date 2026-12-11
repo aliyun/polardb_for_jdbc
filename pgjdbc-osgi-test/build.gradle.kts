@@ -6,7 +6,7 @@ val pgjdbcRepository by configurations.creating {
     isCanBeConsumed = false
     isCanBeResolved = true
     description =
-        "Consumes local maven repository directory that contains the artifacts produced by :postgresql"
+        "Consumes local maven repository directory that contains the artifacts produced by :polardbo-for-cdc"
     attributes {
         attribute(Category.CATEGORY_ATTRIBUTE, objects.named("maven-repository"))
         attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.EXTERNAL))
@@ -14,13 +14,17 @@ val pgjdbcRepository by configurations.creating {
 }
 
 dependencies {
-    pgjdbcRepository(projects.postgresql)
+    // POLAR DIFF
+    pgjdbcRepository(projects.polardboForCdc)
+    // POLAR END
 
-    testImplementation(projects.postgresql) {
+    // POLAR DIFF
+    testImplementation(projects.polardboForCdc) {
         attributes {
             attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.SHADOWED))
         }
     }
+    // POLAR END
     testImplementation(projects.testkit)
 
     testImplementation("junit:junit:4.13.2")
@@ -71,8 +75,10 @@ val paxLocalCacheRepository = layout.buildDirectory.dir("pax-repo")
 
 val cleanCachedPgjdbc by tasks.registering(Delete::class) {
     description =
-        "Removes cached postgresql.jar from pax-repo folder so pax-exam always resolves the recent one"
-    delete(paxLocalCacheRepository.map { it.dir("org/postgresql") })
+        "Removes cached polardbo-for-cdc.jar from pax-repo folder so pax-exam always resolves the recent one"
+    // POLAR DIFF
+    delete(paxLocalCacheRepository.map { it.dir("com/aliyun/polardbo-for-cdc") })
+    // POLAR END
 }
 
 tasks.test {

@@ -4,6 +4,7 @@
  */
 
 import aQute.bnd.gradle.Bundle
+import buildlogic.relocatePolarJdbcSources
 import com.github.autostyle.gradle.AutostyleTask
 import com.github.vlsi.gradle.dsl.configureEach
 import com.github.vlsi.gradle.gettext.GettextTask
@@ -14,6 +15,7 @@ import com.github.vlsi.gradle.license.GatherLicenseTask
 import com.github.vlsi.gradle.properties.dsl.props
 import com.github.vlsi.gradle.release.dsl.dependencyLicenses
 import com.github.vlsi.gradle.release.dsl.licensesCopySpec
+import java.util.jar.JarFile
 
 plugins {
     id("build-logic.java-shaded-published-library")
@@ -34,6 +36,12 @@ buildscript {
         mavenCentral()
     }
 }
+
+// POLAR DIFF
+group = project.property("artifact.group") as String
+val driverName = project.property("artifact.name") as String
+val driverDescription = project.property("artifact.description") as String
+// POLAR END
 
 java {
     val sourceSets: SourceSetContainer by project
@@ -150,8 +158,8 @@ val enableGettext by props()
 
 if (skipReplicationTests) {
     tasks.configureEach<Test> {
-        exclude("org/postgresql/replication/**")
-        exclude("org/postgresql/test/jdbc2/CopyBothResponseTest*")
+        exclude("com/aliyun/polardb2/replication/**")
+        exclude("com/aliyun/polardb2/test/jdbc2/CopyBothResponseTest*")
     }
 }
 
@@ -164,7 +172,14 @@ tasks.configureEach<Test> {
 val preprocessVersion by tasks.registering(buildlogic.JavaCommentPreprocessorTask::class) {
     baseDir.set(projectDir)
     sourceFolders.add("src/main/version")
+    // POLAR DIFF
+    variables.put("driver.name", driverName)
+    // POLAR END
 }
+
+// POLAR DIFF
+tasks.named("relocateSources") { dependsOn(preprocessVersion) }
+// POLAR END
 
 // <editor-fold defaultstate="collapsed" desc="Workaround Gradle 7 warning on check style tasks depending on preprocessVersion results">
 tasks.withType<Checkstyle>().configureEach {
@@ -257,8 +272,8 @@ val shadedLicenseFiles = licensesCopySpec(renderShadedLicense)
 
 tasks.configureEach<Jar> {
     manifest {
-        attributes["Main-Class"] = "org.postgresql.util.PGJDBCMain"
-        attributes["Automatic-Module-Name"] = "org.postgresql.jdbc"
+        attributes["Main-Class"] = "com.aliyun.polardb2.util.PGJDBCMain"
+        attributes["Automatic-Module-Name"] = "com.aliyun.polardb2.jdbc"
         attributes["Multi-Release"] = "true"
     }
 }
@@ -281,7 +296,9 @@ tasks.shadowJar {
     listOf(
             "com.ongres"
     ).forEach {
-        relocate(it, "${project.group}.shaded.$it")
+        // POLAR DIFF
+        relocate(it, "com.aliyun.polardb2.shaded.$it")
+        // POLAR END
     }
 }
 
@@ -292,22 +309,24 @@ val osgiJar by tasks.registering(Bundle::class) {
         dependencyLicenses(shadedLicenseFiles)
     }
     bundle {
+        // POLAR DIFF
         bnd(
             """
-            -exportcontents: !org.postgresql.shaded.*, org.postgresql.*
+            -exportcontents: !com.aliyun.polardb2.shaded.*, com.aliyun.polardb2, com.aliyun.polardb2.*
             -removeheaders: Created-By
-            Bundle-Description: Java JDBC driver for PostgreSQL database
-            Bundle-DocURL: https://jdbc.postgresql.org/
-            Bundle-Vendor: PostgreSQL Global Development Group
+            Bundle-Description: $driverDescription
+            Bundle-DocURL: ${project.property("artifact.url")}
+            Bundle-Vendor: ${project.property("artifact.vendor")}
             Import-Package: javax.sql, javax.transaction.xa, javax.naming, javax.security.sasl;resolution:=optional, *;resolution:=optional
-            Bundle-Activator: org.postgresql.osgi.PGBundleActivator
-            Bundle-SymbolicName: org.postgresql.jdbc
-            Bundle-Name: PostgreSQL JDBC Driver
+            Bundle-Activator: com.aliyun.polardb2.osgi.PGBundleActivator
+            Bundle-SymbolicName: com.aliyun.polardb2.jdbc
+            Bundle-Name: $driverName
             Bundle-Copyright: Copyright (c) 2003-2024, PostgreSQL Global Development Group
             Require-Capability: osgi.ee;filter:="(&(|(osgi.ee=J2SE)(osgi.ee=JavaSE))(version>=1.8))"
-            Provide-Capability: osgi.service;effective:=active;objectClass=org.osgi.service.jdbc.DataSourceFactory;osgi.jdbc.driver.class=org.postgresql.Driver;osgi.jdbc.driver.name=PostgreSQL JDBC Driver
+            Provide-Capability: osgi.service;effective:=active;objectClass=org.osgi.service.jdbc.DataSourceFactory;osgi.jdbc.driver.class=com.aliyun.polardb2.Driver;osgi.jdbc.driver.name=$driverName
             """
         )
+        // POLAR END
     }
 }
 
@@ -315,10 +334,12 @@ karaf {
     features.apply {
         xsdVersion = "1.5.0"
         feature(closureOf<com.github.lburgazzoli.gradle.plugin.karaf.features.model.FeatureDescriptor> {
-            name = "postgresql"
-            description = "PostgreSQL JDBC driver karaf feature"
+            // POLAR DIFF
+            name = "polardbo-for-cdc"
+            description = "$driverName Karaf feature"
             version = project.version.toString()
-            details = "Java JDBC 4.2 (JRE 8+) driver for PostgreSQL database"
+            details = driverDescription
+            // POLAR END
             feature("transaction-api")
             includeProject = true
             bundle(
@@ -334,6 +355,9 @@ karaf {
 
 // <editor-fold defaultstate="collapsed" desc="Source distribution for building pgjdbc with minimal features">
 val sourceDistribution by tasks.registering(Tar::class) {
+    // POLAR DIFF
+    relocatePolarJdbcSources()
+    // POLAR END
     dependsOn(tasks.removeTypeAnnotations)
     dependsOn(testKitSourcesWithoutAnnotationsResolved)
     val withoutAnnotations = tasks.removeTypeAnnotations.get().destinationDir
@@ -430,7 +454,7 @@ val extractSourceDistribution by tasks.registering(Sync::class) {
     from(tarTree(sourceDistribution.map { it.archiveFile.get() }))
     into(extractedSourceDistributionDir.map { it.asFile })
     eachFile {
-        // Strip the first directory which is postgresql-version-jdbc-src
+        // Strip the top-level directory of the source archive
         path = path.substringAfter('/')
     }
 }
@@ -451,11 +475,47 @@ tasks.test {
     mustRunAfter(tasks.generateKar)
 }
 
+// POLAR DIFF
+// Check the final shaded, multi-release artifact used for publication.
+val verifyPolarJdbcJar by tasks.registering {
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+    description = "Checks PolarDB JDBC package relocation and driver registration"
+    val archive = osgiJar.flatMap { it.archiveFile }
+    inputs.file(archive)
+    doLast {
+        JarFile(archive.get().asFile).use { jar ->
+            val driver = "com.aliyun.polardb2.Driver"
+            val service = "META-INF/services/java.sql.Driver"
+            val spi = jar.getJarEntry(service) ?: error("Missing $service")
+            val providers = jar.getInputStream(spi).bufferedReader().useLines { lines ->
+                lines.map { it.substringBefore('#').trim() }.filter { it.isNotEmpty() }.toList()
+            }
+            check(providers == listOf(driver)) { "Unexpected JDBC providers: $providers" }
+            check(jar.getJarEntry(driver.replace('.', '/') + ".class") != null) { "Missing $driver" }
+
+            val forbidden = listOf("org/postgresql/", "org.postgresql", "jdbc:postgresql:")
+            for (entry in jar.entries()) {
+                // Preserve ASCII strings in class constant pools as well as text resources.
+                val content = jar.getInputStream(entry).use { it.readBytes().toString(Charsets.ISO_8859_1) }
+                for (token in forbidden) {
+                    check(token !in entry.name && token !in content) {
+                        "Unrelocated '$token' in ${entry.name}"
+                    }
+                }
+            }
+        }
+    }
+}
+// POLAR END
+
 val extraMavenPublications by configurations.getting
 
 (artifacts) {
     extraMavenPublications(sourceDistribution)
     extraMavenPublications(osgiJar) {
+        // POLAR DIFF
+        builtBy(verifyPolarJdbcJar)
+        // POLAR END
         classifier = ""
     }
     extraMavenPublications(karaf.features.outputFile) {
@@ -523,4 +583,7 @@ val verifyPublishedPomDependencies by tasks.registering {
 
 tasks.named("check") {
     dependsOn(verifyPublishedPomDependencies)
+    // POLAR DIFF
+    dependsOn(verifyPolarJdbcJar)
+    // POLAR END
 }

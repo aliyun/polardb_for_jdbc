@@ -71,8 +71,10 @@ public class DataSourceFactoryTest {
   @Test
   public void dataSourceFactoryIsRegistered() throws Exception {
     // https://docs.osgi.org/specification/osgi.cmpn/7.0.0/service.jdbc.html#d0e96302
+    // POLAR DIFF
     String filterCondition = "(&(objectClass=" + DataSourceFactory.class.getName() + ")"
-        + "(" + DataSourceFactory.OSGI_JDBC_DRIVER_NAME + "=PostgreSQL JDBC Driver))";
+        + "(" + DataSourceFactory.OSGI_JDBC_DRIVER_NAME + "=PolarDB CDC JDBC Driver))";
+    // POLAR END
     Filter filter = bundleContext.createFilter(filterCondition);
     ServiceTracker<DataSourceFactory, DataSourceFactory> tracker =
         new ServiceTracker<>(bundleContext, filter, null);
