@@ -1,5 +1,9 @@
 import buildparameters.signing.pgp.Enabled
 import buildparameters.signing.pgp.Implementation
+// POLAR DIFF
+import buildlogic.isReleasePlatformInvocation
+import com.github.vlsi.gradle.properties.dsl.props
+// POLAR END
 import com.github.vlsi.gradle.dsl.configureEach
 import org.gradle.api.publish.internal.PublicationInternal
 import com.github.vlsi.gradle.publishing.dsl.simplifyXml
@@ -15,7 +19,13 @@ plugins {
     id("com.gradleup.nmcp")
 }
 
-if (!buildParameters.release) {
+// POLAR DIFF
+// The internal release platform invokes fixed task names (assembleRelease, publishToSonatype, ...)
+// and cannot be reconfigured, so those invocations are treated as a release build (same as -Prelease).
+val isRelease = buildParameters.release || gradle.isReleasePlatformInvocation()
+// POLAR END
+
+if (!isRelease) {
     publishing {
         repositories {
             maven {
@@ -29,9 +39,18 @@ if (!buildParameters.release) {
     if (buildParameters.signing.pgp.enabled == Enabled.AUTO) {
         signing {
             sign(publishing.publications)
-            if (buildParameters.signing.pgp.implementation == Implementation.GPG_CLI) {
+            // POLAR DIFF
+            // The internal release platform signs with the standard Gradle signing properties
+            // (signing.keyId / signing.password / signing.secretKeyRingFile, e.g. provided in
+            // ~/.gradle/gradle.properties) or the gpg command line tool (-PuseGpgCmd), matching
+            // the POLARDB_14_STABLE setup. When those properties are present the signing plugin
+            // configures itself from them, so no explicit key setup is needed here. The
+            // SIGNING_PGP_* environment variables used by the GitHub release workflow are kept
+            // as the fallback.
+            val propertyBasedKey = project.hasProperty("signing.keyId") || project.hasProperty("signing.secretKeyRingFile")
+            if (props.bool("useGpgCmd", default = false) || buildParameters.signing.pgp.implementation == Implementation.GPG_CLI) {
                 useGpgCmd()
-            } else {
+            } else if (!propertyBasedKey) {
                 val pgpPrivateKey = System.getenv("SIGNING_PGP_PRIVATE_KEY")
                 val pgpPassphrase = System.getenv("SIGNING_PGP_PASSPHRASE")
                 val problems = project.serviceOf<Problems>()
@@ -46,6 +65,7 @@ if (!buildParameters.release) {
                     ) {
                         contextualLabel("Using in-memory PGP keys from the environment variables")
                         solution("Ensure SIGNING_PGP_PRIVATE_KEY and SIGNING_PGP_PASSPHRASE environment variables are set or use -Psigning.pgp.implementation=GPG_CLI to sign with gpg command line utility")
+                        solution("Provide signing.keyId / signing.password / signing.secretKeyRingFile project properties or use -PuseGpgCmd to sign like the internal release platform")
                         solution("Disable signing with -Psigning.pgp.enabled=OFF")
                     }
                 }
@@ -54,9 +74,48 @@ if (!buildParameters.release) {
                     pgpPassphrase
                 )
             }
+            // POLAR END
         }
     }
 }
+
+// POLAR DIFF
+// Sonatype Central Portal (https://central.sonatype.com) repository for the internal release
+// platform, which invokes the io.github.gradle-nexus.publish-plugin style aliases registered
+// in the root build (publishToSonatype / releaseSonatypeStagingRepository, ...).
+// Legacy OSSRH (oss.sonatype.org) was sunset in June 2025; releases are deployed via the
+// Central Portal OSSRH-compatible staging endpoint and moved into a Portal deployment by
+// releaseSonatypeStagingRepository.
+// Credentials follow the gradle-nexus/publish-plugin convention:
+//   sonatypeUsername / sonatypePassword project properties
+//   (~/.gradle/gradle.properties, -P options, or the
+//   ORG_GRADLE_PROJECT_sonatypeUsername / ORG_GRADLE_PROJECT_sonatypePassword
+//   environment variables); centralPortal* / CENTRAL_PORTAL_* kept as fallback.
+// Publish with: ./gradlew publishToSonatype (treated as a release build)
+fun sonatypeCredential(kind: String): String? =
+    (project.findProperty("sonatype$kind") as? String)?.takeIf { it.isNotBlank() }
+        ?: (project.findProperty("centralPortal$kind") as? String)?.takeIf { it.isNotBlank() }
+        ?: System.getenv("CENTRAL_PORTAL_${kind.uppercase()}")?.takeIf { it.isNotBlank() }
+
+publishing {
+    repositories {
+        maven {
+            name = "central"
+            url = uri(
+                if (isRelease) {
+                    "https://ossrh-staging-api.central.sonatype.com/service/local/staging/deploy/maven2/"
+                } else {
+                    "https://central.sonatype.com/repository/maven-snapshots/"
+                }
+            )
+            credentials {
+                username = sonatypeCredential("Username")
+                password = sonatypeCredential("Password")
+            }
+        }
+    }
+}
+// POLAR END
 
 publishing {
     publications {

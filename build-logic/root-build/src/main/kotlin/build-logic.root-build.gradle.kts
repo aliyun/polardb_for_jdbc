@@ -8,8 +8,20 @@ plugins {
 
 nmcpAggregation {
     centralPortal {
-        username = providers.environmentVariable("CENTRAL_PORTAL_USERNAME")
-        password = providers.environmentVariable("CENTRAL_PORTAL_PASSWORD")
+        // POLAR DIFF
+        // Follow the gradle-nexus/publish-plugin credential convention used by the internal
+        // release platform (see POLARDB_14_STABLE): sonatypeUsername/sonatypePassword project
+        // properties first (~/.gradle/gradle.properties, -P options, or the
+        // ORG_GRADLE_PROJECT_sonatypeUsername / ORG_GRADLE_PROJECT_sonatypePassword environment
+        // variables), then centralPortal* properties, then the CENTRAL_PORTAL_* environment
+        // variables used by the GitHub release workflow.
+        username = providers.gradleProperty("sonatypeUsername")
+            .orElse(providers.gradleProperty("centralPortalUsername"))
+            .orElse(providers.environmentVariable("CENTRAL_PORTAL_USERNAME"))
+        password = providers.gradleProperty("sonatypePassword")
+            .orElse(providers.gradleProperty("centralPortalPassword"))
+            .orElse(providers.environmentVariable("CENTRAL_PORTAL_PASSWORD"))
+        // POLAR END
         publishingType = buildParameters.centralPortal.publishingType.name
         validationTimeout = Duration.ofMinutes(buildParameters.centralPortal.validationTimeout.toLong())
     }
